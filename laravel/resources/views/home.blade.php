@@ -1,0 +1,548 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Laptop Makassar | Laptop Baru dan Bekas Berkualitas</title>
+  <meta name="description" content="Toko laptop baru dan bekas berkualitas di Makassar dan Gowa. Semua unit dicek, bergaransi, harga jujur.">
+  <meta name="theme-color" content="#fafafa">
+  <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon-32.png') }}">
+  <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('images/favicon-192.png') }}">
+  <link rel="apple-touch-icon" href="{{ asset('images/apple-touch-icon.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Dijalankan sebelum halaman digambar: tema + deteksi HP (anti-kedip) -->
+  <script>
+  (function () {
+    var d = document.documentElement;
+    try { if (localStorage.getItem('lm_tema') === 'gelap') d.setAttribute('data-tema', 'gelap'); } catch (e) {}
+    /* HP = layar sentuh + sisi terpendek layar fisik <= 600px. Tetap terdeteksi walau "Desktop Site" aktif. */
+    var sentuh = (navigator.maxTouchPoints || 0) > 0 && window.matchMedia('(pointer:coarse)').matches;
+    var sisi = Math.min(screen.width, screen.height), dpr = window.devicePixelRatio || 1;
+    var hp = sentuh && (sisi <= 600 || sisi / dpr <= 600);
+    /* [FIX-DESKTOP] Setelah login (redirect Google) Chrome HP bisa balik ke "Desktop Site" dan ukuran layar jadi lain.
+       Perangkat yang pernah terdeteksi HP diingat, jadi tetap dianggap HP. */
+    try {
+      if (hp) localStorage.setItem('lm_hp', '1');
+      else if (sentuh && localStorage.getItem('lm_hp') === '1') hp = true;
+    } catch (e) {}
+    d.setAttribute('data-device', hp ? 'hp' : 'desktop');
+    window.LM_HP = hp;
+    /* [FIX-DESKTOP] Bila perangkat HP, atribut data-device dikunci: script lain tidak bisa mengubahnya jadi "desktop" */
+    if (hp && window.MutationObserver) new MutationObserver(function () {
+      if (d.getAttribute('data-device') !== 'hp') d.setAttribute('data-device', 'hp');
+    }).observe(d, { attributes: true, attributeFilter: ['data-device'] });
+    /* [FIX-MOBILE] Tanpa zoom. Bila HP membuka "Desktop Site" (lebar halaman ~980px), kolom dibuat selebar layar
+       lewat atribut data-skala="lebar" (diatur di CSS). Tinggi layar TIDAK lagi dihitung dari innerHeight,
+       karena nilainya berubah saat address bar HP muncul/hilang dan membuat banner goyang. */
+    window.aturSkala = function () {
+      if (hp && window.innerWidth > 520) d.setAttribute('data-skala', 'lebar');
+      else d.removeAttribute('data-skala');
+    };
+    window.aturSkala();
+    ['resize', 'orientationchange', 'pageshow'].forEach(function (n) { window.addEventListener(n, window.aturSkala); });
+  })();
+  </script>
+  <link rel="stylesheet" href="{{ asset('style.css') }}?v=20261126a">
+</head>
+<body>
+
+<!-- ============ LAYAR MUAT (loading screen) ============ -->
+<div id="splash" class="splash" aria-hidden="true">
+  <img class="logo-terang" src="{{ asset('images/logo.png') }}" alt="" width="816" height="95">
+  <img class="logo-gelap" src="{{ asset('images/logo-gelap.png') }}" alt="" width="816" height="95">
+</div>
+
+<!-- ============ IKON (sprite) ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.5 8h13l-1 11.5a1 1 0 0 1-1 .9H7.5a1 1 0 0 1-1-.9L5.5 8z"/><path d="M9 8V7a3 3 0 0 1 6 0v1"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+    <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="M4 7l8 6 8-6"/></symbol>
+    <symbol id="i-wa" viewBox="0 0 24 24"><path d="M4 20l1.2-4.2A8 8 0 1 1 8.3 18.9L4 20z"/><path d="M9.3 8.8c-.3 2 1.3 4.3 3.6 5.2 1 .4 1.8.3 2.3-.5l-1.4-1-.7.6c-.9-.4-1.6-1.1-2-2l.6-.7-1-1.4c-.5.1-1.2 0-1.4-.2z" stroke-width="1.2"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12h8.4L17 7"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 4l1.8 4.7 4.7 1.8-4.7 1.8L12 17l-1.8-4.7-4.7-1.8 4.7-1.8z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.9-3.6 3.9-5.5 7.5-5.5s6.6 1.9 7.5 5.5"/></symbol>
+  </defs>
+</svg>
+
+<a href="#konten" class="lompat">Lewati ke konten</a>
+
+<div id="app">
+
+  <!-- ============ HEADER ============ -->
+  <header class="hdr">
+    <div class="hdr-in">
+      <!-- Ikon menu 2 garis: berubah jadi X saat menu terbuka -->
+      <button type="button" id="btnMenu" class="ikon ikon-menu" aria-label="Buka menu" aria-expanded="false" aria-controls="sidebar">
+        <span class="garis2" aria-hidden="true"><i></i><i></i></span>
+      </button>
+
+      <a href="#" class="brand" aria-label="TEKNOA.ID, ke atas">
+        <img class="logo-terang" src="{{ asset('images/logo.png') }}" alt="TEKNOA.ID" width="816" height="95">
+        <img class="logo-gelap" src="{{ asset('images/logo-gelap.png') }}" alt="" width="816" height="95">
+      </a>
+
+      <!-- Navigasi laptop gaya apple.com: katalog di tengah. Item bertanda data-mega membuka panel popup di bawah bar.
+           Di HP dipakai menu 2 garis (sidebar). -->
+      <nav class="hdr-nav" id="hdrNav" aria-label="Navigasi utama">
+        <button type="button" class="nav-i" data-mega="toko" aria-expanded="false" aria-controls="mega">Toko</button>
+        <a href="#logoMerek" class="nav-i" data-goto="#logoMerek">Merek</a>
+        <button type="button" class="nav-i" data-mega="kunjungi" aria-expanded="false" aria-controls="mega">Kunjungi Toko</button>
+        <button type="button" class="nav-i" data-mega="hubungi" aria-expanded="false" aria-controls="mega">Hubungi</button>
+        <!-- Tema: teks menunjukkan mode tujuan. Terang = hitam, gelap = putih (diatur script.js + CSS) -->
+        <button type="button" id="btnTemaNav" class="nav-i nav-tema" aria-label="Ganti mode gelap / terang">Gelap</button>
+        <!-- Belum login: Sign up + Log in. Sudah login: item Akun. (id sama dengan yang dipakai script.js) -->
+        <span class="nav-auth" id="authBtns">
+          <button type="button" id="btnDaftar" class="nav-i" hidden>Sign up</button>
+          <button type="button" id="btnMasuk" class="nav-i">Log in</button>
+        </span>
+        <button type="button" id="navPermintaan" class="nav-i nav-minta" aria-label="Permintaan" hidden><span>Permintaan</span><span class="badge badge-nav" data-minta-badge hidden>0</span></button>
+        <button type="button" id="navAkun" class="nav-i" hidden>Akun</button>
+      </nav>
+
+      <div class="hdr-kanan">
+        <button type="button" id="btnToko" class="ikon" aria-label="Buka tas belanja"><svg><use href="#i-bag"/></svg><span class="badge" data-badge hidden>0</span></button>
+        <button type="button" id="btnAkun" class="ikon ikon-akun" aria-label="Masuk"><svg><use href="#i-user"/></svg><span class="avatar" hidden></span></button>
+      </div>
+    </div>
+
+    <!-- ============ PANEL POPUP KATALOG (gaya apple.com): turun dari bar saat item katalog diklik ============ -->
+    <div class="mega" id="mega" aria-hidden="true">
+      <section class="mega-panel" data-panel="toko" aria-label="Toko" hidden>
+        <div class="mega-isi">
+          <div>
+            <p class="mega-label mi" style="--i:0">Belanja Laptop</p>
+            <ul class="mega-besar" id="megaKategori"></ul>
+          </div>
+          <div>
+            <p class="mega-label mi" style="--i:1">Pilihan Cepat</p>
+            <ul class="mega-kecil">
+              <li class="mi" style="--i:2"><a href="#" data-ke-toko data-tag="promo">Promo</a></li>
+              <li class="mi" style="--i:3"><a href="#" data-ke-toko data-tag="baru">Baru masuk</a></li>
+              <li class="mi" style="--i:4"><a href="#" data-ke-toko data-tag="terlaris">Terlaris</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="mega-label mi" style="--i:1">Bantuan</p>
+            <ul class="mega-kecil">
+              <li class="mi" style="--i:2"><a data-wa target="_blank" rel="noopener">Tanya lewat WhatsApp</a></li>
+              <li class="mi" style="--i:3"><a href="#lokasi" data-goto="#lokasi">Lihat lokasi toko</a></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="mega-panel" data-panel="kunjungi" aria-label="Kunjungi Toko" hidden>
+        <div class="mega-isi">
+          <div>
+            <p class="mega-label mi" style="--i:0">Kunjungi Toko</p>
+            <ul class="mega-besar">
+              <li class="mi" style="--i:1"><a href="#lokasi" data-goto="#lokasi">Lokasi &amp; foto toko</a></li>
+              <li class="mi" style="--i:2"><a data-maps target="_blank" rel="noopener">Buka di Google Maps</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="mega-label mi" style="--i:1">Cabang</p>
+            <ul class="mega-kecil">
+              <li class="mi" style="--i:2"><a href="#lokasi" data-goto="#lokasi">Makassar</a></li>
+              <li class="mi" style="--i:3"><a href="#lokasi" data-goto="#lokasi">Gowa</a></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="mega-panel" data-panel="hubungi" aria-label="Hubungi" hidden>
+        <div class="mega-isi">
+          <div>
+            <p class="mega-label mi" style="--i:0">Hubungi Kami</p>
+            <ul class="mega-besar">
+              <li class="mi" style="--i:1"><a data-wa target="_blank" rel="noopener">WhatsApp</a></li>
+              <li class="mi" style="--i:2"><a data-ig target="_blank" rel="noopener">Instagram</a></li>
+              <li class="mi" style="--i:3"><a data-tt target="_blank" rel="noopener">TikTok</a></li>
+            </ul>
+          </div>
+          <div>
+            <p class="mega-label mi" style="--i:1">Bantuan</p>
+            <ul class="mega-kecil">
+              <li class="mi" style="--i:2"><a data-mail>Kirim email</a></li>
+              <li class="mi" style="--i:3"><a href="#lokasi" data-goto="#lokasi">Datang langsung ke toko</a></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </div>
+  </header>
+  <div class="mega-tirai" id="megaTirai" aria-hidden="true"></div>
+
+  <main id="konten">
+
+    <!-- ============ HERO SLIDER (foto + video) ============ -->
+    <section id="hero" class="hero" aria-roledescription="carousel" aria-label="Promo Laptop Makassar">
+      <div id="heroTrack" class="hero-track"></div>
+
+      <div class="hero-bawah">
+        <p id="heroCap" class="hero-cap"></p>
+        <div id="heroNav" class="hero-nav" hidden>
+          <div id="heroBars" class="bars"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TEKNO: judul + strip ikon geser (gaya halaman Mac Apple). Foto dari folder images/tekno/ ============ -->
+    <section id="merek" class="ap-kepala" aria-labelledby="merekJudul">
+      <div class="ap-wadah">
+        <div class="ap-strip-bungkus">
+          <ul id="apStrip" class="ap-strip" aria-label="Kategori laptop">
+          <li><div class="ap-strip-item"><img src="{{ asset('images/tekno/ikon1.png') }}" alt="" width="340" height="200" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.FOTO_KOSONG"><span>MacBook Neo</span></div></li>
+          <li><div class="ap-strip-item"><img src="{{ asset('images/tekno/ikon2.png') }}" alt="" width="340" height="200" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.FOTO_KOSONG"><span>MacBook Air</span></div></li>
+          <li><div class="ap-strip-item"><img src="{{ asset('images/tekno/ikon3.png') }}" alt="" width="340" height="200" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.FOTO_KOSONG"><span>MacBook Pro</span><em class="ap-baru">Baru</em></div></li>
+          <li><div class="ap-strip-item"><img src="{{ asset('images/tekno/ikon4.png') }}" alt="" width="340" height="200" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.FOTO_KOSONG"><span>iMac</span><em class="ap-baru-diam">Baru</em></div></li>
+          <li><div class="ap-strip-item"><img src="{{ asset('images/tekno/ikon5.png') }}" alt="" width="340" height="200" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.FOTO_KOSONG"><span>Mac mini</span><em class="ap-baru-diam">Baru</em></div></li>
+          <li><div class="ap-strip-item"><img src="{{ asset('images/tekno/ikon6.png') }}" alt="" width="340" height="200" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.FOTO_KOSONG"><span>Mac Studio</span><em class="ap-baru-diam">Baru</em></div></li>
+          <li><div class="ap-strip-item"><img src="{{ asset('images/tekno/ikon7.png') }}" alt="" width="340" height="200" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.FOTO_KOSONG"><span>Layar</span></div></li>
+          <li><div class="ap-strip-item"><img src="{{ asset('images/tekno/ikon9.png') }}" alt="" width="340" height="200" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.FOTO_KOSONG"><span>Bantu Pilih</span></div></li>
+          <li><div class="ap-strip-item"><img src="{{ asset('images/tekno/ikon10.png') }}" alt="" width="340" height="200" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.FOTO_KOSONG"><span>Aksesori</span></div></li>
+          <li><div class="ap-strip-item"><img src="{{ asset('images/tekno/ikon11.png') }}" alt="" width="340" height="200" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.FOTO_KOSONG"><span>Belanja Mac</span></div></li>
+          <li><div class="ap-strip-item"><img src="{{ asset('images/tekno/ikon12.png') }}" alt="" width="340" height="200" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.FOTO_KOSONG"><span>Promo</span></div></li>
+          </ul>
+          <button type="button" id="apStripNext" class="ap-strip-btn ap-strip-next" aria-label="Geser ke kanan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ JELAJAHI JAJARANNYA (produk unggulan): kartu geser. Isinya diisi script.js dari tabel produk_unggulan
+         (diatur di panel admin > Produk Unggulan) ============ -->
+    <section id="katalogBaru" class="ap-jelajah" aria-label="Jelajahi produk">
+      <div class="ap-wadah">
+        <div id="katalogList" class="ap-kartu-list" tabindex="0" aria-roledescription="carousel" aria-label="Daftar produk, geser ke samping"></div>
+      </div>
+    </section>
+
+    <!-- Popup "Selengkapnya": penjelasan produk (isi diambil script.js dari produk unggulan). Tidak ke toko/keranjang. -->
+    <dialog id="infoModal" class="info-modal" aria-labelledby="infoJudul">
+      <div class="info-kotak">
+        <button type="button" class="info-tutup" id="infoTutup" aria-label="Tutup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <div class="info-foto"><img id="infoFoto" alt="" width="1200" height="800"></div>
+        <p class="info-label" id="infoLabel"></p>
+        <h3 id="infoJudul" class="info-judul"></h3>
+        <p class="info-ringkas" id="infoRingkas"></p>
+        <ul class="info-poin" id="infoPoin"></ul>
+        <div class="k-aksi info-aksi">
+          <a href="#" class="k-btn" id="infoBeli" data-ke-toko data-kategori="macbook">Beli</a>
+          <button type="button" class="info-batal" id="infoBatal">Tutup</button>
+        </div>
+      </div>
+    </dialog>
+
+    <!-- ============ LOGO MEREK (dipertahankan) ============ -->
+    <section id="logoMerek" class="ap-abu ap-logo" aria-label="Merek laptop">
+      <div class="ap-wadah">
+        <ul class="merek-list">
+        <li class="merek-item"><img src="{{ asset('images/brands/asus.png') }}" alt="" loading="lazy" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='https://cdn.simpleicons.org/asus/111111'}else{this.remove()}"><span>ASUS</span></li>
+        <li class="merek-item"><img src="{{ asset('images/brands/acer.png') }}" alt="" loading="lazy" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='https://cdn.simpleicons.org/acer/111111'}else{this.remove()}"><span>Acer</span></li>
+        <li class="merek-item"><img src="{{ asset('images/brands/lenovo.png') }}" alt="" loading="lazy" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='https://cdn.simpleicons.org/lenovo/111111'}else{this.remove()}"><span>Lenovo</span></li>
+        <li class="merek-item"><img src="{{ asset('images/brands/hp.png') }}" alt="" loading="lazy" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='https://cdn.simpleicons.org/hp/111111'}else{this.remove()}"><span>HP</span></li>
+        <li class="merek-item"><img src="{{ asset('images/brands/dell.png') }}" alt="" loading="lazy" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='https://cdn.simpleicons.org/dell/111111'}else{this.remove()}"><span>Dell</span></li>
+        <li class="merek-item"><img src="{{ asset('images/brands/msi.png') }}" alt="" loading="lazy" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='https://cdn.simpleicons.org/msi/111111'}else{this.remove()}"><span>MSI</span></li>
+        <li class="merek-item"><img src="{{ asset('images/brands/apple.png') }}" alt="" loading="lazy" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='https://cdn.simpleicons.org/apple/111111'}else{this.remove()}"><span>Apple</span></li>
+        <li class="merek-item"><img src="{{ asset('images/brands/samsung.png') }}" alt="" loading="lazy" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='https://cdn.simpleicons.org/samsung/111111'}else{this.remove()}"><span>Samsung</span></li>
+        <li class="merek-item"><img src="{{ asset('images/brands/toshiba.png') }}" alt="" loading="lazy" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='https://cdn.simpleicons.org/toshiba/111111'}else{this.remove()}"><span>Toshiba</span></li>
+        <li class="merek-item"><img src="{{ asset('images/brands/huawei.png') }}" alt="" loading="lazy" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='https://cdn.simpleicons.org/huawei/111111'}else{this.remove()}"><span>Huawei</span></li>
+        <li class="merek-item"><img src="{{ asset('images/brands/xiaomi.png') }}" alt="" loading="lazy" onerror="if(!this.dataset.t){this.dataset.t=1;this.src='https://cdn.simpleicons.org/xiaomi/111111'}else{this.remove()}"><span>Xiaomi</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ KUNJUNGI TOKO KAMI ============ -->
+    <section id="lokasi" class="blok lok-teks" aria-labelledby="lokasiJudul">
+      <div class="wadah">
+        <div id="galeriToko" class="galeri" aria-label="Galeri foto toko"></div>
+      </div>
+    </section>
+
+    <!-- ============ BERALIH KE LAPTOP BARU ============ -->
+    <section class="ap-abu ap-beralih" aria-labelledby="beralihJudul">
+      <div class="ap-wadah">
+        <h2 id="beralihJudul" class="ap-h2">Upgrade laptop</h2>
+        <div class="ap-kartu-besar">
+          <h3>TEKNO bisa membantunya</h3>
+          <p>Lihat betapa mudahnya menemukan laptop yang pas</p>
+          <a href="#" class="ap-link" data-ke-toko data-kategori="all">Selengkapnya</a>
+          <img src="{{ asset('images/tekno/upgrade.png') }}" alt="MacBook menampilkan banyak aplikasi" width="962" height="700" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.FOTO_KOSONG">
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SESUAI KEBUTUHANMU (kartu putih geser) ============ -->
+    <section class="ap-abu ap-esensial" aria-labelledby="esensialJudul">
+      <div class="ap-wadah">
+        <h2 id="esensialJudul" class="ap-h2">Sesuai kebutuhanmu</h2>
+        <div id="esensialList" class="ap-esensial-list" tabindex="0" aria-roledescription="carousel" aria-label="Pilihan sesuai kebutuhan, geser ke samping">
+          <article class="ap-es-kartu">
+            <h3>Kuliah &amp; Sekolah</h3>
+            <p>Laptop ringan dan awet untuk tugas, jurnal, dan kuliah daring</p>
+            <a href="#" class="ap-link" data-ke-toko data-kategori="vivobook">Selengkapnya</a>
+            <img src="{{ asset('images/tekno/kebutuhan1.png') }}" alt="" width="800" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.FOTO_KOSONG">
+          </article>
+          <article class="ap-es-kartu">
+            <h3>Kerja &amp; Kantor</h3>
+            <p>Laptop tangguh dan andal untuk dokumen, rapat, dan kerja seharian</p>
+            <a href="#" class="ap-link" data-ke-toko data-kategori="hpdell">Selengkapnya</a>
+            <img src="{{ asset('images/tekno/kebutuhan2.png') }}" alt="" width="800" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.FOTO_KOSONG">
+          </article>
+          <article class="ap-es-kartu">
+            <h3>Gaming &amp; Desain</h3>
+            <p>Tenaga besar untuk game, editing, dan desain tanpa ngelag</p>
+            <a href="#" class="ap-link" data-ke-toko data-kategori="gaming">Selengkapnya</a>
+            <img src="{{ asset('images/tekno/kebutuhan3.png') }}" alt="" width="800" height="600" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.FOTO_KOSONG">
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ JELAJAHI DUNIA TEKNO (akordeon) ============ -->
+    <section class="ap-dunia" aria-labelledby="duniaJudul">
+      <div class="ap-wadah">
+        <h2 id="duniaJudul" class="ap-h2">Jelajahi</h2>
+        <a href="#lokasi" class="ap-link" data-goto="#lokasi">Lihat lokasi dan jam buka toko kami</a>
+        <div class="ap-acc">
+        <details open name="dunia">
+          <summary><span>Mac dan iPhone</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary>
+          <div class="isi"><p>Menjawab panggilan atau pesan dari iPhone langsung pada Mac Lihat dan kendalikan semua yang ada di iPhone Anda dari Mac Anda dengan Pencerminan iPhone dan Aktivitas Langsung. Gunakan Papan Klip Universal untuk menyalin gambar video atau teks dari iPhone lalu tempelkan ke aplikasi lain di Mac yang berdekatan Dan berkat iCloud Anda bisa mengakses file dari iPhone atau Mac Anda Dan masih banyak lagi</p><img src="{{ asset('images/tekno/dunia1.png') }}" alt="iPhone dan MacBook" width="800" height="500" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.FOTO_KOSONG"></div>
+        </details>
+        <details name="dunia">
+          <summary><span>Mac dan iPad</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary>
+          <div class="isi"><p>Buat sketsa di iPad dan gambar itu akan langsung muncul di Mac Atau gunakan iPad Anda sebagai layar kedua jadi Anda dapat bekerja di satu layar sambil melihat layar lain sebagai referensi Anda bahkan dapat memulai sesuatu di iPad seperti presentasi atau email dan melanjutkannya di Mac</p><img src="{{ asset('images/tekno/dunia2.png') }}" alt="iPad dan MacBook" width="800" height="500" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.FOTO_KOSONG"></div>
+        </details>
+        <details name="dunia">
+          <summary><span>Mac dan Apple Watch</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary>
+          <div class="isi"><p>Masuk secara otomatis ke Mac ketika Anda memakai Apple Watch dengan Buka Otomatis Tidak perlu mengetik kata sandi</p><img src="{{ asset('images/tekno/dunia3.png') }}" alt="Apple Watch dan MacBook" width="800" height="500" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=window.FOTO_KOSONG"></div>
+        </details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ DIREKTORI (gaya "Mac / Think different.") ============ -->
+  <section class="ap-dir" aria-label="Jelajahi TEKNO">
+    <div class="ap-wadah">
+      <div class="ap-dir-kepala">
+        <h2 class="ap-judul-besar"></h2>
+        <p class="ap-dir-slogan"></p>
+      </div>
+      <p class="ap-dir-label">Jelajahi</p>
+      <ul class="ap-dir-besar" id="dirKategori"></ul>
+      <ul class="ap-dir-kecil">
+        <li><a href="#lokasi" data-goto="#lokasi">Lokasi &amp; Jam Buka</a></li>
+        <li><a data-maps target="_blank" rel="noopener">Petunjuk Arah di Google Maps</a></li>
+      </ul>
+      <p class="ap-dir-label ap-dir-label2">Lainnya</p>
+      <ul class="ap-dir-kecil">
+        <li><a data-wa target="_blank" rel="noopener">Dukungan</a></li>
+        <li><a data-ig target="_blank" rel="noopener">Instagram</a></li>
+        <li><a data-tt target="_blank" rel="noopener">TikTok</a></li>
+        <li><a data-mail>Email</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER (akordeon di HP, kolom di desktop) ============ -->
+  <footer class="apf">
+    <div class="ap-wadah">
+      <div class="apf-cat">
+        <p>Harga dan ketersediaan unit dapat berubah sewaktu-waktu. Hubungi toko untuk memastikan stok</p>
+        <p>Semua unit sudah dicek sebelum dijual</p>
+        <p>Sebagian unit adalah barang bekas. Lihat label kondisi pada setiap produk</p>
+      </div>
+      <div class="apf-krum">
+        <img class="logo-terang" src="{{ asset('images/logo.png') }}" alt="TEKNOA.ID" width="816" height="95" loading="lazy">
+        <img class="logo-gelap" src="{{ asset('images/logo-gelap.png') }}" alt="" width="816" height="95" loading="lazy">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><span>Beranda</span>
+      </div>
+      <nav class="apf-kolom" aria-label="Tautan footer">
+        <details class="apf-grup"><summary><span>Belanja</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary>
+          <ul id="footKategori"></ul></details>
+        <details class="apf-grup"><summary><span>Layanan</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary>
+          <ul>
+            <li><a href="#" data-ke-toko data-kategori="all">Toko &amp; Katalog</a></li>
+            <li><a href="#merek" data-goto="#merek">Merek</a></li>
+            <li><a href="#lokasi" data-goto="#lokasi">Lokasi &amp; Jam Buka</a></li>
+            <li><a data-wa target="_blank" rel="noopener">Dukungan</a></li>
+          </ul></details>
+        <details class="apf-grup"><summary><span>Kunjungi Kami</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary>
+          <ul>
+            <li data-fill="alamat"></li>
+            <li data-fill="jam"></li>
+            <li><a data-maps target="_blank" rel="noopener">Lihat di Google Maps</a></li>
+          </ul></details>
+        <details class="apf-grup"><summary><span>Ikuti Kami</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></summary>
+          <ul>
+            <li><a data-ig target="_blank" rel="noopener">Instagram</a></li>
+            <li><a data-tt target="_blank" rel="noopener">TikTok</a></li>
+            <li><a data-wa target="_blank" rel="noopener">WhatsApp</a></li>
+            <li><a data-mail><span data-fill="email"></span></a></li>
+          </ul></details>
+      </nav>
+      <p class="apf-retail"><a data-maps target="_blank" rel="noopener">Temukan toko</a> di dekat Anda</p>
+      <div class="apf-bawah">
+        <p>&copy; <span id="tahun"></span>Semua hak dilindungi</p>
+        <p class="apf-tautan"><a href="#" data-ke-toko data-kategori="all">Toko</a><span aria-hidden="true">|</span><a href="#lokasi" data-goto="#lokasi">Lokasi</a><span aria-hidden="true">|</span><a data-wa target="_blank" rel="noopener">Dukungan</a></p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ============ SIDEBAR ============ -->
+<!-- Menu layar penuh (dibuka tombol 2 garis di header) -->
+<aside id="sidebar" class="sb" aria-label="Menu utama" aria-hidden="true" inert>
+  <nav class="sb-nav" aria-label="Navigasi utama">
+    <ul class="sb-utama">
+      <li style="--i:0"><a href="#toko" class="sb-besar">Toko</a></li>
+      <li style="--i:1"><a href="#merek" data-goto="#merek" class="sb-besar">Merek</a></li>
+      <li style="--i:2"><a href="#lokasi" data-goto="#lokasi" class="sb-besar">Lokasi</a></li>
+      <li style="--i:3"><a data-maps target="_blank" rel="noopener" class="sb-besar">Maps</a></li>
+      <li style="--i:4"><a data-ig target="_blank" rel="noopener" class="sb-besar">Instagram</a></li>
+      <li style="--i:5"><a data-tt target="_blank" rel="noopener" class="sb-besar">TikTok</a></li>
+      <li style="--i:6"><a data-wa target="_blank" rel="noopener" class="sb-besar">Dukungan</a></li>
+      <li style="--i:7" id="sbPermintaan" hidden><button type="button" class="sb-besar sb-tombol" id="sbPermintaanBtn"><span>Permintaan</span><span class="badge badge-nav" data-minta-badge hidden>0</span></button></li>
+      <li style="--i:8"><button type="button" id="btnTemaMenu" class="sb-besar sb-tombol">Mode Gelap</button></li>
+    </ul>
+  </nav>
+</aside>
+
+<!-- ============ HALAMAN TOKO (ikon keranjang) ============ -->
+<div id="storePage" class="store" role="region" aria-label="Toko dan katalog laptop" hidden>
+  <div class="store-top">
+    <div class="store-bar">
+      <button type="button" id="storeBack" class="ikon" aria-label="Kembali ke beranda"><svg><use href="#i-chev-l"/></svg></button>
+      <div class="store-kanan">
+        <button type="button" id="storeKeranjang" class="ikon" aria-label="Buka keranjang">
+          <svg><use href="#i-bag"/></svg>
+          <span class="badge" data-badge hidden>0</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wadah store-isi">
+    <!-- Filter kategori: HANYA ada di halaman Toko. Tombol dibuat script.js dari KATEGORI (Semua Laptop + 6 kategori); produk diambil dari Supabase -->
+    <div class="filter-kat" id="filterKat" role="group" aria-label="Filter kategori laptop"></div>
+    <p class="filter-info" id="filterInfo" role="status" aria-live="polite"></p>
+    <div id="grid" class="grid"></div>
+    <div id="more" class="more"></div>
+  </div>
+
+  <button type="button" id="cartbar" class="cartbar" hidden>
+    <span><b id="cbJumlah">0 item</b><small id="cbTotal"></small></span>
+    <span class="cb-aksi">Lihat keranjang <svg><use href="#i-chev-r"/></svg></span>
+  </button>
+</div>
+
+<!-- ============ KERANJANG ============ -->
+<dialog id="keranjang" class="dlg dlg-side" aria-labelledby="krJudul">
+  <div class="dlg-head"><h2 id="krJudul">Keranjang</h2><button type="button" class="ikon" data-tutup aria-label="Tutup"><svg><use href="#i-close"/></svg></button></div>
+  <div class="dlg-body" id="krIsi"></div>
+  <div class="dlg-foot" id="krFoot">
+    <div class="kr-total"><span>Total</span><b id="krTotal">Rp 0</b></div>
+    <a id="btnCheckout" class="btn btn-blok" target="_blank" rel="noopener"><svg class="ik"><use href="#i-wa"/></svg>Checkout via WhatsApp</a>
+    <p class="kecil">Pesanan dikirim ke WhatsApp CS. Pembayaran dan pengambilan dikonfirmasi langsung oleh toko.</p>
+  </div>
+</dialog>
+
+<!-- ============ DETAIL PRODUK ============ -->
+<dialog id="detail" class="dlg dlg-lebar" aria-labelledby="detailJudul">
+  <div class="dlg-head"><h2 class="sr" id="detailJudul">Detail produk</h2><span></span><button type="button" class="ikon" data-tutup aria-label="Tutup"><svg><use href="#i-close"/></svg></button></div>
+  <div class="dlg-body" id="detailBody"></div>
+  <div class="dlg-foot dlg-foot-2">
+    <a id="detailWa" class="btn btn-garis" target="_blank" rel="noopener">WhatsApp</a>
+    <button type="button" id="detailTambah" class="btn">Tambah ke keranjang</button>
+    <button type="button" id="detailBeli" class="btn btn-beli">Beli</button>
+  </div>
+</dialog>
+
+<!-- ============ LOG IN (lembar pilihan: 3 pilihan utama, sisanya di "cara lain") ============ -->
+<dialog id="masuk" class="dlg dlg-masuk" aria-labelledby="masukJudul">
+  <div class="dlg-head">
+    <div class="masuk-judul">
+      <button type="button" class="ikon" id="masukKembali" aria-label="Kembali" hidden><svg><use href="#i-chev-l"/></svg></button>
+      <h2 id="masukJudul">Log in</h2>
+    </div>
+    <button type="button" class="ikon" data-tutup aria-label="Tutup"><svg><use href="#i-close"/></svg></button>
+  </div>
+  <div class="dlg-body masuk-isi">
+
+    <!-- Layar 2: semua pilihan -->
+    <section data-lihat="lain" class="masuk-lihat" hidden>
+      <div class="sso-daftar">
+        <button type="button" class="sso" data-p="google"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.5 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9H1.4v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.4 14.4a7.2 7.2 0 0 1 0-4.8V6.5H1.4a12 12 0 0 0 0 11l4-3.1z"/><path fill="#EA4335" d="M12 4.8c1.7 0 3.3.6 4.5 1.8l3.4-3.4A12 12 0 0 0 1.4 6.5l4 3.1C6.3 6.9 8.9 4.8 12 4.8z"/></svg><span>Lanjutkan dengan Google</span></button>
+        <button type="button" class="sso" data-p="facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path fill="#fff" d="M16.7 15.5l.5-3.5h-3.3V9.7c0-1 .5-1.9 2-1.9h1.5V4.8s-1.4-.2-2.7-.2c-2.7 0-4.5 1.7-4.5 4.700V12H7v3.500h3.200V24a12 12 0 0 0 3.700 0v-8.500h2.800z"/></svg><span>Lanjutkan dengan Facebook</span></button>
+        <button type="button" class="sso" data-p="email"><svg class="ik" aria-hidden="true"><use href="#i-mail"/></svg><span>Lanjutkan dengan email</span></button>
+        <button type="button" class="sso" data-p="apple"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span>Lanjutkan dengan Apple</span></button>
+        <button type="button" class="sso" data-p="microsoft"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F25022" d="M2 2h9.500v9.500H2z"/><path fill="#7FBA00" d="M12.500 2H22v9.500h-9.500z"/><path fill="#00A4EF" d="M2 12.500h9.500V22H2z"/><path fill="#FFB900" d="M12.500 12.500H22V22h-9.500z"/></svg><span>Lanjutkan dengan Microsoft</span></button>
+        <button type="button" class="sso" data-p="chatgpt"><svg class="ik" aria-hidden="true"><use href="#i-spark"/></svg><span>Lanjutkan dengan ChatGPT</span></button>
+      </div>
+    </section>
+
+    <!-- Layar 3: email -> kirim kode -->
+    <section data-lihat="email" class="masuk-lihat" hidden>
+      <p class="isi-abu">Tanpa kata sandi. Kami kirim kode masuk ke emailmu.</p>
+      <form id="formEmail" class="masuk-form" novalidate>
+        <label class="sr" for="masukEmail">Alamat email</label>
+        <input id="masukEmail" class="field" type="email" inputmode="email" autocomplete="email" placeholder="nama@email.com" maxlength="254" required>
+        <button type="submit" class="btn btn-blok" id="btnKirimKode">Kirim kode</button>
+      </form>
+    </section>
+
+    <!-- Layar 4: masukkan kode -->
+    <section data-lihat="kode" class="masuk-lihat" hidden>
+      <p class="isi-abu">Kode sudah dikirim ke <strong id="kodeEmailTampil"></strong>. Masukkan kodenya di bawah, atau buka tautan di email itu.</p>
+      <form id="formKode" class="masuk-form" novalidate>
+        <label class="sr" for="masukKode">Kode dari email</label>
+        <input id="masukKode" class="field field-kode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="Kode" maxlength="10" pattern="[0-9]*" required>
+        <button type="submit" class="btn btn-blok" id="btnVerifKode">Masuk</button>
+      </form>
+      <div class="masuk-baris">
+        <button type="button" class="sso-lain" id="kodeUlang">Kirim ulang kode</button>
+        <button type="button" class="sso-lain" id="kodeGanti">Ganti email</button>
+      </div>
+    </section>
+
+    <p id="masukPesan" class="pesan-masuk" role="alert" hidden></p>
+    <p class="kecil masuk-kecil">Browsing katalog tetap bisa tanpa login.</p>
+  </div>
+</dialog>
+
+<!-- ============ AKUN SAYA ============ -->
+<dialog id="akun" class="dlg" aria-labelledby="akunJudul">
+  <div class="dlg-head"><h2 id="akunJudul">Akun saya</h2><button type="button" class="ikon" data-tutup aria-label="Tutup"><svg><use href="#i-close"/></svg></button></div>
+  <div class="dlg-body" id="akunIsi"></div>
+</dialog>
+
+<!-- ============ PERMINTAAN (notifikasi + daftar permintaan stok milik user) ============ -->
+<dialog id="permintaan" class="dlg dlg-side" aria-labelledby="mintaJudul">
+  <div class="dlg-head"><h2 id="mintaJudul">Permintaan</h2><button type="button" class="ikon" data-tutup aria-label="Tutup"><svg><use href="#i-close"/></svg></button></div>
+  <div class="minta-tab" id="mintaTab" role="tablist" aria-label="Kelompok permintaan"></div>
+  <div class="dlg-body" id="mintaIsi" role="tabpanel"></div>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="{{ asset('supabase-config.js') }}"></script>
+<script src="{{ asset('auth.js') }}"></script>
+<script src="{{ asset('oop.js') }}?v=20261126a"></script>
+<script src="{{ asset('script.js') }}?v=20261126a"></script>
+<script src="{{ asset('akun.js') }}?v=20261121a"></script>
+<script src="{{ asset('navbar.js') }}?v=20261121a"></script>
+<script src="{{ asset('tangan.js') }}?v=20261121a"></script>
+</body>
+</html>
+
